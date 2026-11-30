@@ -1,0 +1,29 @@
+{
+  "challenge_module": "WaveTurbulenceChallenge",
+  "solution_module": "WaveTurbulenceSolution",
+  "theorem_names": [
+    "WaveTurbulence.Challenge.main_theorem",
+    "WaveTurbulence.Challenge.Torus.mFourierCoeff_add",
+    "WaveTurbulence.Challenge.Torus.mFourierCoeff_smul",
+    "WaveTurbulence.Challenge.Torus.mFourierCoeff_star",
+    "WaveTurbulence.Challenge.WienerAlgebra.existsUnique_fourierHat_eq",
+    "WaveTurbulence.Challenge.WienerAlgebra.fourierHat_conj",
+    "WaveTurbulence.Challenge.WienerAlgebra.fourierHat_add",
+    "WaveTurbulence.Challenge.WienerAlgebra.fourierHat_sub",
+    "WaveTurbulence.Challenge.WienerAlgebra.fourierHat_smul",
+    "WaveTurbulence.Challenge.existsUnique_fourierHat_eq_signedOperatorCoeff",
+    "WaveTurbulence.Challenge.summable_norm_and_tsum_norm_le",
+    "WaveTurbulence.Challenge.summable_and_tsum_signedOperator_le",
+    "WaveTurbulence.Challenge.Sobolev.memℓp_weighted_iff",
+    "WaveTurbulence.Challenge.Sobolev.toEll2ₗ_injective",
+    "WaveTurbulence.Challenge.Sobolev.completeSpace",
+    "WaveTurbulence.Challenge.summable_signedOperatorSummand"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

@@ -1,0 +1,26 @@
+name = "WaveTurbulence"
+version = "0.1.0"
+keywords = ["math"]
+defaultTargets = ["WaveTurbulence"]
+
+[leanOptions]
+pp.unicode.fun = true # pretty-prints `fun a ↦ b`
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.35.0"
+
+[[lean_lib]]
+name = "WaveTurbulence"
+
+# The comparator Challenge (statements, importing only Mathlib) and Solution (proofs from the
+# library); not default targets. See `comparator.json`.
+[[lean_lib]]
+name = "WaveTurbulenceChallenge"
+
+[[lean_lib]]
+name = "WaveTurbulenceSolution"

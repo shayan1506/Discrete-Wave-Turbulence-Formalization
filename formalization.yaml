@@ -1,0 +1,187 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Discrete wave turbulence for a coupled system of quintic Schrödinger equations, formalized in Lean 4"
+  description: >-
+    A complete Lean 4 formalization of S. Zahedi, Discrete wave turbulence for a
+    coupled system of quintic Schrödinger equations (arXiv:2603.02393v2). The
+    microscopic system is a pair of quintic Schrödinger equations
+    (i d/dt + Delta) f^eta = eps Q^eta(f^eta, conj f^eta, conj f^eta, f^(1-eta), f^(1-eta)),
+    eta in {0, 1}, on the periodic box (R/LZ)^d in every dimension d >= 1, where
+    Q^0, Q^1 are quintic Fourier multipliers in L^1 and W^(1,inf). The initial
+    data are Gaussian, with Fourier modes independent across frequencies and a
+    2x2 covariance M in W^(1,inf) and W^(1,1) with compact support, which may
+    correlate the two colours. In the scaling eps = L^(-1/beta), beta > 0, the
+    main theorem (Theorem 1.1) proves that there is a time delta > 0 such that
+    the cubic macroscopic system (MS) has a unique solution in C([0, delta], X_eff);
+    that for every A > 2d and every large L, the microscopic system has a unique
+    solution in C([0, delta L^(1/beta)], H^s)^2, s > d/2, on an event of
+    probability at least 1 - L^(-A); and that the second moments of its Fourier
+    modes, weighted by <k>^(2s), are within Lambda L^(-nu(A)) of the solution of
+    (MS), uniformly in time and frequency. The paper's proof expands the solution in a
+    Dyson series indexed by quintic trees, computes expectations with Isserlis'
+    theorem as sums over couples, bounds non-resonant couples by local and
+    global resolvent bounds and Gaussian hypercontractivity,
+    solves for the remainder by a contraction built on flower-tree estimates,
+    resums fully resonant couples into a discrete cubic recursion, and compares
+    it order by order with the Taylor expansion of (MS); the formal proof
+    compares the truncated resonant sums directly with the solution of (MS).
+    Every other result of
+    the paper, including Example 1.2 and the appendix, is formalized too.
+    Nothing is assumed from the literature. The main theorem is checked against
+    a Mathlib-only restatement with leanprover/comparator, and the library uses
+    only Lean's standard axioms.
+  authors:
+    - "Shayan Zahedi"
+  responsible_maintainers:
+    - "Shayan Zahedi"
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["math.AP", "math-ph", "math.PR"]
+  msc2020: ["35Q55", "35R60", "35B40", "82C05"]
+
+sources:
+  - title: "Discrete wave turbulence for a coupled system of quintic Schrödinger equations"
+    authors:
+      - "Shayan Zahedi"
+    type: "paper"
+    id: "arXiv:2603.02393v2"
+    url: "https://arxiv.org/abs/2603.02393v2"
+    relationship: "formalizes"
+    note: >-
+      The paper ships as docs/paper.pdf, and the formalization cites the
+      printed numbering of that text. The record of errata and deviations is
+      docs/ERRATA-AND-DEVIATIONS.md: no errata and ten deviations.
+    author_endorsement: "participated"
+
+status:
+  scope: >-
+    Formalized and proved: Theorem 1.1 (WaveTurbulence.Frozen.main_theorem),
+    Example 1.2, every result of Sections 2-5 and the four lemmas of the
+    appendix (Isserlis' theorem, Gaussian hypercontractivity, uniform coordinate
+    slice sampling, the large-box quadrature estimate). Theorem 1.1, the
+    definitions it uses, Example 1.2, the support property of the cubic map and
+    the lemmas of the appendix are stated in the paper's convention on (R/LZ)^d;
+    the other statements in the library's convention on (R/2 pi L Z)^d, whose box
+    of size L is the paper's box of size 2 pi L. The heuristic discussion of the
+    introduction is not formalized.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "WaveTurbulence.Frozen.main_theorem"
+      file: "WaveTurbulence/Frozen/MainTheorem.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+
+fidelity:
+  divergences: >-
+    No errata. Ten deviations (conventions, readings and strengthenings),
+    listed in docs/ERRATA-AND-DEVIATIONS.md.
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "claude-opus-5-5"
+      framework: >-
+        Claude Code (Anthropic). A Claude Opus 5.5 session drafted the exact
+        statements from the paper, planned bounded proof tasks, assigned them to
+        parallel agents and coordinated statement audits by separate agents. The
+        Lean proofs were written by Claude Opus 5.5 agents, following Scott
+        Armstrong's Lean autoformalization skills.
+      tool_setup: >-
+        Lake builds with Lean and Mathlib v4.35.0. The statement of Theorem 1.1
+        and the definitions it uses were drafted and audited against the paper
+        by a separate agent before the proof was written, and approved by the
+        author. The Mathlib-only
+        restatement was checked with leanprover/comparator (Lean kernel and
+        NanoDa replay).
+      cost:
+        hardware: "one 12-CPU macOS machine"
+  notes: >-
+    Lean code was written with the listed AI model under the author's
+    supervision. The Lean kernel checks the formal proofs; the library contains
+    no sorry and no custom axiom.
+
+review:
+  status: "author-approved-statements"
+  reviewers:
+    - "Shayan Zahedi"
+  notes: >-
+    The author of the paper approved the statement of the main theorem and the
+    definitions it uses. Separate agent audits checked them against the paper
+    before approval. After the proof was complete, the author also approved the
+    exact statements of thirteen key steps of the paper's proof (Lemmas 3.2, 3.12,
+    3.13, 3.14, Corollaries 3.15 and 3.17, Propositions 3.16, 3.24, 3.25, 3.26,
+    4.1, 5.4 and 5.5), each in its own file in WaveTurbulence/Frozen/. This is
+    not external peer review.
+
+alignment:
+  namespace: "WaveTurbulence"
+  statements:
+    - source: "Zahedi, Theorem 1.1, parts (i)-(iii)"
+      lean: "WaveTurbulence.Frozen.main_theorem"
+      module: "WaveTurbulence.Frozen.MainTheorem"
+      status: "proved"
+    - source: "Zahedi, Lemma 3.2"
+      lean: "WaveTurbulence.Frozen.elementary_couple_bound"
+      module: "WaveTurbulence.Frozen.ElementaryCoupleBound"
+      status: "proved"
+    - source: "Zahedi, Lemma 3.12"
+      lean: "WaveTurbulence.Frozen.local_resolvent_bounds"
+      module: "WaveTurbulence.Frozen.LocalResolventBounds"
+      status: "proved"
+    - source: "Zahedi, Lemma 3.13"
+      lean: "WaveTurbulence.Frozen.weighted_cut_rank_estimate"
+      module: "WaveTurbulence.Frozen.WeightedCutRankEstimate"
+      status: "proved"
+    - source: "Zahedi, Lemma 3.14"
+      lean: "WaveTurbulence.Frozen.pairing_count_by_rank"
+      module: "WaveTurbulence.Frozen.PairingCountByRank"
+      status: "proved"
+    - source: "Zahedi, Corollary 3.15"
+      lean: "WaveTurbulence.Frozen.fully_resonant_criterion"
+      module: "WaveTurbulence.Frozen.FullyResonantCriterion"
+      status: "proved"
+    - source: "Zahedi, Proposition 3.16"
+      lean: "WaveTurbulence.Frozen.summed_ordinary_couple_estimate"
+      module: "WaveTurbulence.Frozen.SummedOrdinaryCoupleEstimate"
+      status: "proved"
+    - source: "Zahedi, Corollary 3.17"
+      lean: "WaveTurbulence.Frozen.dyson_sobolev_bounds"
+      module: "WaveTurbulence.Frozen.DysonSobolevBounds"
+      status: "proved"
+    - source: "Zahedi, Proposition 3.24"
+      lean: "WaveTurbulence.Frozen.flower_kernel_estimate"
+      module: "WaveTurbulence.Frozen.FlowerKernelEstimate"
+      status: "proved"
+    - source: "Zahedi, Proposition 3.25"
+      lean: "WaveTurbulence.Frozen.linear_operator_power_estimates"
+      module: "WaveTurbulence.Frozen.LinearOperatorPowerEstimates"
+      status: "proved"
+    - source: "Zahedi, Proposition 3.26"
+      lean: "WaveTurbulence.Frozen.microscopic_contraction_proposition"
+      module: "WaveTurbulence.Frozen.MicroscopicContractionProposition"
+      status: "proved"
+    - source: "Zahedi, Proposition 4.1"
+      lean: "WaveTurbulence.Frozen.effective_well_posedness_and_taylor_expansion"
+      module: "WaveTurbulence.Frozen.EffectiveWellPosednessAndTaylorExpansion"
+      status: "proved"
+    - source: "Zahedi, Proposition 5.4"
+      lean: "WaveTurbulence.Frozen.resonant_discrete_cubic_recursion"
+      module: "WaveTurbulence.Frozen.ResonantDiscreteCubicRecursion"
+      status: "proved"
+    - source: "Zahedi, Proposition 5.5"
+      lean: "WaveTurbulence.Frozen.order_by_order_convergence"
+      module: "WaveTurbulence.Frozen.OrderByOrderConvergence"
+      status: "proved"
+
+acknowledgements: >-
+  Built on Lean 4, Mathlib, Lake, leanprover/comparator and NanoDa. The
+  workflow follows Scott Armstrong's Lean autoformalization skills
+  (scottnarmstrong/LeanAutoformalizationSkills).

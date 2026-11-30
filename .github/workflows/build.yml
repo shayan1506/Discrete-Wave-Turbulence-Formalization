@@ -1,0 +1,132 @@
+name: Build and verify
+# Adapted from .github/workflows/build.yml of scottnarmstrong/elboim-sly (Apache-2.0).
+
+"on":
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and axiom audit
+    runs-on: ubuntu-24.04
+    # The first run on an empty cache compiles the whole library.
+    timeout-minutes: 360
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Free runner disk space
+        run: |
+          set -Eeuo pipefail
+          if [[ "${RUNNER_ENVIRONMENT:-}" == github-hosted ]]; then
+            sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+            sudo docker image prune --all --force > /dev/null || true
+          fi
+          df -h .
+          available_kib="$(df -Pk . | awk 'NR==2 {print $4}')"
+          test "$available_kib" -ge 20971520
+
+      - name: Set up Lean and Mathlib cache
+        uses: leanprover/lean-action@v1
+        with:
+          build: false
+          use-mathlib-cache: true
+
+      - name: Restore project and dependency build artifacts
+        id: cache-restore
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            .lake/build
+          key: lake-build-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: |
+            lake-build-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
+            lake-cmp-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
+
+      # The library, with Theorem 1.1, must build without `sorry` and without warnings.
+      - name: Build the library
+        timeout-minutes: 300
+        run: |
+          set -o pipefail
+          lake build 2>&1 | tee library-build.log
+          if grep -E "^(warning|error):" library-build.log; then
+            echo "The library build reported a warning or an error."
+            exit 1
+          fi
+
+      # The comparator challenge and its solution (not default targets). The challenge contains
+      # one intentional `sorry` per theorem; any other warning fails.
+      - name: Build the comparator files
+        run: |
+          set -o pipefail
+          lake build WaveTurbulenceChallenge WaveTurbulenceSolution 2>&1 | tee challenge-build.log
+          if grep -E "^(warning|error):" challenge-build.log \
+               | grep -vE "WaveTurbulenceChallenge\.lean:[0-9]+:[0-9]+: declaration uses .sorry."; then
+            echo "A warning, an error or a sorry outside the challenge statements was reported."
+            exit 1
+          fi
+
+      # Every Lean file is a module; no sorry, admit, custom axiom, native_decide or heartbeat
+      # override outside the challenge; no file over 10000 lines.
+      - name: Source hygiene
+        run: |
+          python3 -I scripts/check_lean_modules.py --root .
+          python3 - <<'PY'
+          import re, subprocess, sys
+          bad = 0
+          for f in subprocess.check_output(["git", "ls-files", "*.lean"], text=True).split():
+              s = open(f, encoding="utf-8").read()
+              code = re.sub(r"--[^\n]*", "", re.sub(r"/-.*?-/", "", s, flags=re.S))
+              if f != "lakefile.lean" and not re.match(r"\s*module\b", code):
+                  print(f"{f}: not a module"); bad = 1
+              if s.count("\n") > 10000:
+                  print(f"{f}: over 10000 lines"); bad = 1
+              if f != "WaveTurbulenceChallenge.lean" and re.search(
+                      r"\bsorry\b|\badmit\b|^\s*(private\s+|protected\s+)?axiom\s|native_decide|"
+                      r"maxHeartbeats|maxRecDepth|debug\.skipKernelTC", code, re.M):
+                  print(f"{f}: sorry, admit, axiom, native_decide or an option override"); bad = 1
+          sys.exit(bad)
+          PY
+
+      - name: Parse the metadata
+        run: |
+          python3 -c 'import yaml' 2>/dev/null || sudo apt-get install -y --no-install-recommends python3-yaml
+          python3 - <<'PY'
+          import json, sys, yaml
+          d = yaml.safe_load(open("formalization.yaml", encoding="utf-8"))
+          assert isinstance(d, dict) and d.get("version") == "v0.4", "formalization.yaml: not a v0.4 mapping"
+          mains = d["status"]["main_results"]
+          assert any(m["declaration"] == "WaveTurbulence.Frozen.main_theorem" for m in mains)
+          yaml.safe_load(open("CITATION.cff", encoding="utf-8"))
+          json.load(open("comparator.json", encoding="utf-8"))
+          print("metadata OK")
+          PY
+
+      - name: Axiom audit
+        run: |
+          set -o pipefail
+          lake env lean scripts/AxiomsAudit.lean 2>&1 | tee axioms-audit.log
+          python3 scripts/check_axioms.py axioms-audit.log scripts/AxiomsAudit.lean
+
+      - name: Save project and dependency build artifacts
+        if: always() && steps.cache-restore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            .lake/build
+          key: lake-build-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}

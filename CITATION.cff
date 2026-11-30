@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+message: "If you use this formalization, please cite it as below."
+title: "Discrete wave turbulence for a coupled system of quintic Schrödinger equations: a Lean 4 formalization"
+type: software
+repository-code: "https://github.com/shayan1506/Discrete-Wave-Turbulence-Formalization"
+abstract: >-
+  A machine-checked Lean 4 and Mathlib formalization of S. Zahedi, Discrete wave
+  turbulence for a coupled system of quintic Schrödinger equations
+  (arXiv:2603.02393v2). For a pair of quintic Schrödinger equations on the box
+  (R/LZ)^d with Gaussian random initial data, in the scaling eps = L^(-1/beta)
+  with beta > 0, the second moments of the Fourier modes converge at a
+  polynomial rate, on a time interval of order eps^(-1), to the unique solution
+  of a cubic macroscopic system driven by exact resonances. The main theorem and
+  every result of the paper it depends on are proved, together with Example 1.2
+  and the appendix. The library contains no sorry and no custom axiom.
+authors:
+  - family-names: Zahedi
+    given-names: Shayan
+keywords:
+  - Lean
+  - mathlib
+  - formal verification
+  - wave turbulence
+  - nonlinear Schrödinger equation
+  - random initial data
+  - Feynman diagrams
+license: Apache-2.0
+references:
+  - type: article
+    title: "Discrete wave turbulence for a coupled system of quintic Schrödinger equations"
+    authors:
+      - family-names: Zahedi
+        given-names: Shayan
+    year: 2026
+    url: "https://arxiv.org/abs/2603.02393v2"
+    notes: "The paper formalized here; its text is included as docs/paper.pdf."
